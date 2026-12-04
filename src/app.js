@@ -7,58 +7,143 @@
   // Content: questions, corners, focus areas, pop-up text
   // ---------------------------------------------------------------------------
   const STORE_KEY = 'aquinas-u11-grading-v1';
-  const LEVELS = ['Rarely', 'Sometimes', 'Usually', 'Consistently'];
+  // Five-point descriptive scale. The description is what the coach picks; the level (1 to 5) is stored behind it.
+  const SCALE = 5;
+  const LEVELS = ['Rarely', 'Occasionally', 'Sometimes', 'Usually', 'Consistently'];
 
+  // Match questions, in the order they appear: on the ball first, then reactions, then the team.
   const QUESTIONS = [
     {
       id: 'conf', short: 'Conf.', corner: 'Technical', title: 'Confidence on the ball',
       info: 'Reward the attempt, not the outcome. A boy who tries a turn and loses it is braver than one who never asks for the ball.',
-      anchors: ['Hides from the ball and doesn\u2019t want it', 'Takes it, but gets rid of it as quickly as he can', 'Happy to receive and keep it, but plays safe under pressure', 'Demands the ball and tries things, even when he\u2019s pressed']
+      anchors: [
+        'Hides from the ball and doesn’t want it',
+        'Takes it when it comes, but gets rid of it as quickly as he can',
+        'Happy to receive in space, but avoids the ball when he’s pressed',
+        'Wants the ball and keeps it, but plays safe under pressure',
+        'Demands the ball and tries things, even when he’s pressed'
+      ]
     },
     {
       id: 'dec', short: 'Decis.', corner: 'Technical', title: 'Decisions',
       info: 'Score the choice, not the execution. A good pass idea that is mis-hit is still a good decision.',
-      anchors: ['Head down. Doesn\u2019t see the options around him', 'Does the same thing whatever is on: always dribbles, or always kicks it long', 'Chooses well with time on the ball, but rushes under pressure', 'Scans before receiving and usually picks the best option']
+      anchors: [
+        'Head down. Doesn’t see the options around him',
+        'Does the same thing whatever is on: always dribbles, or always kicks it long',
+        'Sees the obvious option, but misses better ones',
+        'Chooses well with time on the ball, but rushes under pressure',
+        'Scans before receiving and usually picks the best option'
+      ]
+    },
+    {
+      id: 'exec', short: 'Exec.', corner: 'Technical', title: 'Execution',
+      info: 'How well he carried out what he chose to do, not whether it was the right choice: first touch, striking, passing, body shape.',
+      anchors: [
+        'Rarely comes off. Touches bounce away and passes go astray',
+        'Simple things come off, but anything harder breaks down',
+        'About half of what he tries works. Good body shape some of the time',
+        'Most of what he tries comes off: clean touches and good body shape',
+        'Crisp and controlled. Sets himself well and strikes, passes and controls cleanly, even under pressure'
+      ]
     },
     {
       id: 'own', short: 'Own\nloss', corner: 'Psychological', title: 'Lost the ball himself',
       info: 'The first five seconds after losing the ball show resilience and game understanding. Watch the reaction, not the mistake.',
-      anchors: ['Stops or drops his head. Leaves it to others, or complains to the referee', 'Gets going eventually, but jogs back and arrives too late to help', 'Gets back behind the ball quickly, though not straight away', 'Reacts instantly: presses to win it back or sprints to get goal-side']
+      anchors: [
+        'Stops or drops his head. Leaves it to others, or complains to the referee',
+        'Jogs back and arrives too late to help',
+        'Gets back eventually, but only once he sees the danger',
+        'Gets back behind the ball quickly, though not straight away',
+        'Reacts instantly: presses to win it back or sprints to get goal-side'
+      ]
     },
     {
       id: 'mate', short: 'Mate\nloss', corner: 'Social', title: 'A teammate lost the ball',
       info: 'Look for the response, not the error. Does he help put it right, or leave it to someone else?',
-      anchors: ['Stands and watches, or points and blames his teammate', 'Slow to respond. Drifts back once the danger is obvious', 'Covers the space or tracks a runner, but says nothing', 'Presses or covers straight away and lifts his teammate with a word']
+      anchors: [
+        'Stands and watches, or points and blames his teammate',
+        'Slow to respond. Drifts back once the danger is obvious',
+        'Gets back into position, but doesn’t press or cover',
+        'Covers the space or tracks a runner, but says nothing',
+        'Presses or covers straight away and lifts his teammate with a word'
+      ]
     },
     {
       id: 'team', short: 'Team\nmate', corner: 'Social', title: 'Good teammate',
       info: 'Watch him when the ball is away from him, and after goals for and against.',
-      anchors: ['Sulks, criticises others or plays only for himself', 'In his own world. Neither helps nor hinders', 'Positive and supportive, but quiet', 'Talks, encourages and celebrates his teammates\u2019 good moments']
+      anchors: [
+        'Sulks, criticises others or plays only for himself',
+        'In his own world. Neither helps nor hinders',
+        'Positive, but quiet. Encourages now and then',
+        'Supportive, and talks when prompted',
+        'Talks, encourages and celebrates his teammates’ good moments without being asked'
+      ]
     }
   ];
 
+  // Goalkeeper versions of the same questions (same ids, so long-term scores still line up)
   const GK_Q = {
-    own: {
-      title: 'Conceded or made a mistake',
-      info: 'Every keeper concedes. Watch what happens next: does he reset and organise, or stay rattled?',
-      anchors: ['Head drops after a goal or mistake. Stays rattled for the rest of the game', 'Recovers slowly. Goes quiet or hesitant for a spell', 'Shakes it off and gets set for the next one', 'Resets straight away: organises his defence and wants the next ball']
-    },
-    mate: {
-      info: 'When his team loses the ball, a keeper\u2019s job starts: adjusting his position and talking his defenders into place.',
-      anchors: ['Watches it happen. Blames defenders when it goes wrong', 'Reacts late. Caught off his line or out of position', 'Gets set in a good position, but stays quiet', 'Adjusts early, talks his defenders into place and encourages them']
-    },
     conf: {
       title: 'Confidence with hands and feet',
       info: 'Reward the keeper who wants the ball: comes for it, catches it and plays it, even if it sometimes goes wrong.',
-      anchors: ['Avoids the ball at his feet. Hesitant to come for it or catch it', 'Kicks it away whenever it comes. Handles only the easy ones cleanly', 'Comfortable receiving and handling, but plays safe under pressure', 'Wants the ball at his feet, comes for it and catches with confidence']
+      anchors: [
+        'Avoids the ball at his feet. Hesitant to come for it or catch it',
+        'Kicks it away whenever it comes. Handles only the easy ones',
+        'Handles routine ones cleanly, but avoids the ball at his feet under pressure',
+        'Comfortable with hands and feet, but plays safe under pressure',
+        'Wants the ball at his feet, comes for it and catches with confidence'
+      ]
     },
     dec: {
       info: 'Score the choice, not the outcome: when to come or stay, and what to do with the ball once he has it.',
-      anchors: ['Stays rooted. Doesn\u2019t read when to come or what to do with the ball', 'Same choice every time: always kicks long, or always stays on his line', 'Good choices when it\u2019s obvious, but hesitates under pressure', 'Reads danger early, knows when to come, and picks the right restart']
+      anchors: [
+        'Stays rooted. Doesn’t read when to come or what to do with the ball',
+        'Same choice every time: always kicks long, or always stays on his line',
+        'Gets the obvious calls right, but is late on anything else',
+        'Good choices when it’s clear, but hesitates under pressure',
+        'Reads danger early, knows when to come, and picks the right restart'
+      ]
+    },
+    exec: {
+      info: 'How cleanly he carries out the technique: set position, handling, footwork, kicking and throwing.',
+      anchors: [
+        'Rarely clean. Spills catches, mis-kicks, and throws go astray',
+        'Routine catches stick, but kicks and throws often go wrong',
+        'About half is clean. Good set position some of the time',
+        'Most handling and distribution is clean, from a good set position',
+        'Clean hands, balanced set position, and kicks and throws that find their target'
+      ]
+    },
+    own: {
+      title: 'Conceded or made a mistake',
+      info: 'Every keeper concedes. Watch what happens next: does he reset and organise, or stay rattled?',
+      anchors: [
+        'Head drops after a goal or mistake. Stays rattled for the rest of the game',
+        'Goes quiet or hesitant for a long spell',
+        'Recovers after a while, but stays cautious',
+        'Shakes it off and gets set for the next one',
+        'Resets straight away: organises his defence and wants the next ball'
+      ]
+    },
+    mate: {
+      info: 'When his team loses the ball, a keeper’s job starts: adjusting his position and talking his defenders into place.',
+      anchors: [
+        'Watches it happen. Blames defenders when it goes wrong',
+        'Reacts late. Caught off his line or out of position',
+        'Gets into position, but only once the danger is clear',
+        'Gets set in a good position early, but stays quiet',
+        'Adjusts early, talks his defenders into place and encourages them'
+      ]
     },
     team: {
       info: 'The keeper sees everything. Does he use his voice to help the team?',
-      anchors: ['Sulks or criticises his defenders when things go wrong', 'Quiet in goal. Leaves the defence to sort itself out', 'Supportive, and talks when prompted', 'The voice at the back: organises, encourages and celebrates others']
+      anchors: [
+        'Sulks or criticises his defenders when things go wrong',
+        'Quiet in goal. Leaves the defence to sort itself out',
+        'Talks now and then, mostly when the ball is near',
+        'Supportive, and talks when prompted',
+        'The voice at the back: organises, encourages and celebrates others'
+      ]
     }
   };
   function qFor(q, keeper) { return keeper ? Object.assign({}, q, GK_Q[q.id]) : q; }
@@ -67,18 +152,20 @@
   function defaultKeepers(ids) { return ids.filter((id) => { const p = playerById(id); return p && p.position === 'GK'; }); }
 
   const CORNERS = [
-    { id: 'tech', tag: 'Choices, not tricks', name: 'Technical', short: 'Tech.', from: ['conf', 'dec'], areas: 'Confidence · Decisions · Execution · Getting available',
+    { id: 'tech', tag: 'Choices, not tricks', name: 'Technical', short: 'Tech.', from: ['conf', 'dec', 'exec'], areas: 'Confidence · Decisions · Execution · Getting available',
       anchors: [
         'Avoids the ball. First touch and passing often let him down',
         'Fine without pressure, but under pressure gets rid of it or loses it',
+        'Comfortable on the ball in space. Choices and technique are hit and miss',
         'Wants the ball and makes sensible choices. Execution sometimes slips under pressure',
         'Gets available, scans, chooses well and carries it out under pressure'
       ] },
     { id: 'phys', tag: 'Effort, not size', name: 'Physical', short: 'Phys.', from: [], areas: 'Work rate · Reacting to turnovers · Balance and agility',
-      info: 'Judge effort and movement, not size or speed. Boys born early in the year or growing early will look stronger now, and that won\u2019t last.',
+      info: 'Judge effort and movement, not size or speed. Boys born early in the year or growing early will look stronger now, and that won’t last.',
       anchors: [
         'Switches off for spells. Slow to react when the ball changes hands',
         'Works in bursts. Effort drops when tired or when play is away from him',
+        'Steady effort, but rarely the first to react',
         'Works hard for most of the game and usually reacts quickly',
         'Full effort throughout. First to react when possession changes, moves well in tight spaces'
       ] },
@@ -86,13 +173,15 @@
       anchors: [
         'Mistakes knock him out of the game. Drifts when the ball is away from him',
         'Slow to recover from mistakes. Hides for a while after a bad moment',
+        'Recovers from mistakes, but plays it safe for a while afterwards',
         'Bounces back from most mistakes, keeps trying and is mostly switched on',
-        'Mistakes don\u2019t change him. Keeps wanting the ball and concentrates throughout'
+        'Mistakes don’t change him. Keeps wanting the ball and concentrates throughout'
       ] },
-    { id: 'soc', tag: 'Team, not me', name: 'Social', short: 'Social', from: ['mate', 'team'], areas: 'Teammate\u2019s ball loss · Communication · Attitude',
+    { id: 'soc', tag: 'Team, not me', name: 'Social', short: 'Social', from: ['mate', 'team'], areas: 'Teammate’s ball loss · Communication · Attitude',
       anchors: [
         'Blames or criticises others. Plays for himself',
         'Quiet. Gets on with his own game',
+        'Gets on with others. Encourages now and then',
         'Positive and supportive. Talks when prompted',
         'Organises, encourages and celebrates others. Takes on coaching'
       ] }
@@ -152,7 +241,7 @@
   // Storage
   // ---------------------------------------------------------------------------
   function blank() {
-    return { version: 1, players: [], matches: [], reviews: [], settings: { teamName: 'Aquinas U11' } };
+    return { version: 1, scale: SCALE, players: [], matches: [], reviews: [], settings: { teamName: 'Aquinas U11' } };
   }
   function load() {
     try {
@@ -172,6 +261,15 @@
     b.settings = Object.assign(b.settings, d.settings || {});
     b.matches.forEach((m) => { m.playerIds = m.playerIds || []; m.grades = m.grades || {}; m.keepers = m.keepers || []; });
     b.reviews.forEach((r) => { r.scores = r.scores || {}; r.focus = r.focus || []; });
+    if (d.scale !== SCALE) {
+      // Data from the four-point version: 1 and 2 stay, 3 becomes 4, 4 becomes 5
+      const up = { 1: 1, 2: 2, 3: 4, 4: 5 };
+      b.matches.forEach((m) => Object.keys(m.grades).forEach((pid) => {
+        const g = m.grades[pid];
+        QUESTIONS.forEach((q) => { if (g[q.id]) g[q.id] = up[g[q.id]] || g[q.id]; });
+      }));
+      b.reviews.forEach((r) => Object.keys(r.scores).forEach((k) => { if (r.scores[k]) r.scores[k] = up[r.scores[k]] || r.scores[k]; }));
+    }
     return b;
   }
   function save() {
@@ -182,6 +280,7 @@
     }
   }
   let db = load();
+  save();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
   // ---------------------------------------------------------------------------
@@ -211,7 +310,10 @@
   }
   function avg(a) { return a.length ? a.reduce((s, v) => s + v, 0) / a.length : null; }
   function f1(v) { return v == null ? '–' : v.toFixed(1); }
-  function binClass(v) { return v == null ? 'cn' : v < 1.75 ? 'c0' : v < 2.5 ? 'c1' : v < 3.25 ? 'c2' : 'c3'; }
+  function binClass(v) { return v == null ? 'cn' : v < 1.5 ? 'c0' : v < 2.5 ? 'c1' : v < 3.5 ? 'c2' : v < 4.5 ? 'c3' : 'c4'; }
+  function heatLegend(numbers) {
+    return '<div class="heat-legend">' + LEVELS.map((l, i) => '<span><i class="c' + i + '"' + (i === 0 ? ' style="border:1px solid var(--line)"' : '') + '></i>' + (numbers ? (i + 1) + ' ' : '') + l + '</span>').join('') + '</div>';
+  }
   function posName(code) { const p = POSITIONS.find((x) => x[0] === code); return p ? p[1] : ''; }
 
   function playerById(id) { return db.players.find((p) => p.id === id); }
@@ -285,13 +387,13 @@
     ).join('') + '</div>';
   }
   function meter(n) {
-    return '<span class="meter" aria-hidden="true">' + [1, 2, 3, 4].map((k) => '<i class="' + (k <= n ? 'f' : '') + '"></i>').join('') + '</span>';
+    return '<span class="meter" aria-hidden="true">' + LEVELS.map((x, i) => i + 1).map((k) => '<i class="' + (k <= n ? 'f' : '') + '"></i>').join('') + '</span>';
   }
   // Four written standards, lowest to highest. The description is what you pick; the level is stored behind it.
   function options(attrs, anchors, current, groupLabel) {
     return '<div class="opts" role="group" aria-label="' + groupLabel + '">' + anchors.map((a, i) => {
       const n = i + 1, on = current === n;
-      return '<button type="button" class="opt' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Level ' + n + ' of 4: ' + esc(a) + '" ' + attrs + ' data-v="' + n + '">' +
+      return '<button type="button" class="opt' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Level ' + n + ' of ' + SCALE + ': ' + esc(a) + '" ' + attrs + ' data-v="' + n + '">' +
         meter(n) + '<span class="opt-txt">' + a + '</span></button>';
     }).join('') + '</div>';
   }
@@ -311,15 +413,15 @@
   function radarSVG(cur, prev) {
     const cx = 130, cy = 120, R = 100;
     const pts = (s) => {
-      const v = (k) => (s && s[k] ? s[k] : 0) / 4 * R;
+      const v = (k) => (s && s[k] ? s[k] : 0) / SCALE * R;
       return [cx + ',' + (cy - v('tech')), (cx + v('phys')) + ',' + cy, cx + ',' + (cy + v('psych')), (cx - v('soc')) + ',' + cy].join(' ');
     };
-    const ring = (k) => { const r = R * k / 4; return '<polygon points="' + cx + ',' + (cy - r) + ' ' + (cx + r) + ',' + cy + ' ' + cx + ',' + (cy + r) + ' ' + (cx - r) + ',' + cy + '"/>'; };
+    const ring = (k) => { const r = R * k / SCALE; return '<polygon points="' + cx + ',' + (cy - r) + ' ' + (cx + r) + ',' + cy + ' ' + cx + ',' + (cy + r) + ' ' + (cx - r) + ',' + cy + '"/>'; };
     const lab = (k) => (cur && cur[k] ? cur[k] : '–');
     const desc = 'Four corner scores. Now: technical ' + lab('tech') + ', physical ' + lab('phys') + ', psychological ' + lab('psych') + ', social ' + lab('soc') + '.' +
       (prev ? ' Last review: technical ' + (prev.tech || '–') + ', physical ' + (prev.phys || '–') + ', psychological ' + (prev.psych || '–') + ', social ' + (prev.soc || '–') + '.' : '');
     return '<svg class="chart" role="img" aria-label="' + desc + '" viewBox="-38 -8 340 256" style="max-width:360px;margin:0 auto">' +
-      '<g fill="none" stroke="#E1E6ED" stroke-width="1">' + ring(1) + ring(2) + ring(3) + ring(4) +
+      '<g fill="none" stroke="#E1E6ED" stroke-width="1">' + ring(1) + ring(2) + ring(3) + ring(4) + ring(5) +
       '<line x1="' + cx + '" y1="' + (cy - R) + '" x2="' + cx + '" y2="' + (cy + R) + '"/><line x1="' + (cx - R) + '" y1="' + cy + '" x2="' + (cx + R) + '" y2="' + cy + '"/></g>' +
       (prev ? '<polygon points="' + pts(prev) + '" fill="none" stroke="#7D8796" stroke-width="2" stroke-dasharray="5 4"/>' : '') +
       '<polygon points="' + pts(cur) + '" fill="rgba(11,85,196,0.18)" stroke="#0B55C4" stroke-width="2.5" stroke-linejoin="round"/>' +
@@ -330,11 +432,11 @@
       '<text x="' + (cx - R - 8) + '" y="' + (cy + 4) + '" text-anchor="end">Social ' + lab('soc') + '</text></g></svg>';
   }
   function trendSVG(vals) {
-    const x0 = 22, x1 = 316, y = (v) => 96 - (v - 1) * (88 / 3);
+    const x0 = 22, x1 = 316, y = (v) => 96 - (v - 1) * (88 / (SCALE - 1));
     const step = vals.length > 1 ? (x1 - x0) / (vals.length - 1) : 0;
     const pts = vals.map((v, i) => [x0 + i * step, y(v)]);
-    const grid = [4, 3, 2, 1].map((v) => '<line x1="' + x0 + '" y1="' + y(v) + '" x2="' + (x1 + 4) + '" y2="' + y(v) + '"/>').join('');
-    const labels = [4, 3, 2, 1].map((v) => '<text x="4" y="' + (y(v) + 4) + '">' + v + '</text>').join('');
+    const grid = [5, 4, 3, 2, 1].map((v) => '<line x1="' + x0 + '" y1="' + y(v) + '" x2="' + (x1 + 4) + '" y2="' + y(v) + '"/>').join('');
+    const labels = [5, 4, 3, 2, 1].map((v) => '<text x="4" y="' + (y(v) + 4) + '">' + v + '</text>').join('');
     return '<svg class="chart" role="img" aria-label="Average match grade over the last ' + vals.length + ' matches: ' + vals.map((v) => v.toFixed(1)).join(', ') + '" viewBox="0 0 326 108">' +
       '<g stroke="#E1E6ED" stroke-width="1">' + grid + '</g><g font-family="Inter,system-ui,sans-serif" font-size="11" fill="#586172">' + labels + '</g>' +
       '<polyline points="' + pts.map((p) => p.join(',')).join(' ') + '" fill="none" stroke="#0B55C4" stroke-width="2.5" stroke-linejoin="round"/>' +
@@ -475,7 +577,7 @@
 
     h += '<section class="card" style="flex-direction:row;align-items:center;gap:14px;padding:14px 16px">' + badge(cur.number, true) +
       '<div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><div class="display-lg" style="font-size:24px">' + esc(cur.name) + '</div><div class="muted">' + esc(posName(cur.position)) + '</div></div>' +
-      '<div class="accent" style="text-align:right">' + answered(g) + ' of 5</div></section>';
+      '<div class="accent" style="text-align:right">' + answered(g) + ' of ' + QUESTIONS.length + '</div></section>';
     const keeper = isKeeper(m, cur.id);
     h += '<button type="button" class="gk-switch' + (keeper ? ' on' : '') + '" role="switch" aria-checked="' + keeper + '" data-act="grade-gk"><span class="sw" aria-hidden="true"><span></span></span>' +
       '<span class="grow"><span class="name">In nets this match</span><span class="muted">' + (keeper ? 'Using goalkeeper criteria' : 'Using outfield criteria') + '</span></span></button>';
@@ -566,7 +668,7 @@
 
     h += '<section class="card"><div class="row-between"><h2 class="q-title">Squad</h2><span class="muted">' + d.graded.length + ' of ' + d.players.length + ' graded</span></div>' +
       d.squadQ.map((x) => '<div class="bar-row"><div class="row-between"><span>' + x.q.title + '</span><span><span class="val">' + f1(x.now) + '</span>' +
-        (x.usual != null ? '<span class="muted"> · usual ' + f1(x.usual) + '</span>' : '') + '</span></div><div class="progress"><div style="width:' + (x.now ? x.now / 4 * 100 : 0) + '%"></div></div></div>').join('') + '</section>';
+        (x.usual != null ? '<span class="muted"> · usual ' + f1(x.usual) + '</span>' : '') + '</span></div><div class="progress"><div style="width:' + (x.now ? x.now / SCALE * 100 : 0) + '%"></div></div></div>').join('') + '</section>';
 
     const moveList = (list) => list.map((r) => '<div class="row-between" style="font-size:15px"><span>' + label(r.p) + '</span><span style="font-weight:700">' + signed(r.diff) + '</span></div>').join('');
     if (d.above.length || d.below.length) {
@@ -577,11 +679,11 @@
         '<span class="muted">Shows a change of half a point or more, once a boy has two earlier graded matches.</span></section>';
     }
 
-    const gridCols = 'grid-template-columns:min(136px, 35vw) repeat(5, minmax(0, 1fr))';
-    h += '<div class="heat"><div class="heat-row head" style="' + gridCols + '"><span class="label-sm" style="padding-left:8px">Player</span>' + QUESTIONS.map((q) => '<span class="heat-col">' + q.short + '</span>').join('') + '</div>' +
-      d.rows.map((r) => '<a class="heat-row" style="' + gridCols + '" href="#/grade/' + m.id + '/' + r.p.id + '"><span class="heat-name"><span class="n">' + (r.p.number !== '' ? esc(r.p.number) : '–') + '</span><span class="t">' + esc(r.p.name) + (r.gk ? ' <span class="gk-tag">GK</span>' : '') + '</span></span>' +
-        QUESTIONS.map((q) => { const v = r.g[q.id] || null; return '<span class="cell ' + binClass(v) + '">' + (v || '–') + '</span>'; }).join('') + '</a>').join('') + '</div>';
-    h += '<div class="heat-legend"><span><i class="c0" style="border:1px solid var(--line)"></i>1 Rarely</span><span><i class="c1"></i>2 Sometimes</span><span><i class="c2"></i>3 Usually</span><span><i class="c3"></i>4 Consistently</span></div>';
+    const cellsGrid = 'grid-template-columns:repeat(' + QUESTIONS.length + ', minmax(0, 1fr))';
+    h += '<div class="heat"><div class="hcells head" style="' + cellsGrid + '">' + QUESTIONS.map((q) => '<span class="heat-col">' + q.short + '</span>').join('') + '</div>' +
+      d.rows.map((r) => '<a class="hrow" href="#/grade/' + m.id + '/' + r.p.id + '"><span class="hrow-top"><span class="heat-name"><span class="n">' + (r.p.number !== '' ? esc(r.p.number) : '–') + '</span><span class="t">' + esc(r.p.name) + (r.gk ? ' <span class="gk-tag">GK</span>' : '') + '</span></span></span>' +
+        '<span class="hcells" style="' + cellsGrid + '">' + QUESTIONS.map((q) => { const v = r.g[q.id] || null; return '<span class="cell ' + binClass(v) + '">' + (v || '–') + '</span>'; }).join('') + '</span></a>').join('') + '</div>';
+    h += heatLegend(true);
 
     const notes = d.rows.filter((r) => r.g.note);
     if (notes.length) {
@@ -600,7 +702,7 @@
     const d = reportData(m);
     const label = (p) => (p.number !== '' ? '#' + p.number + ' ' : '') + p.name;
     const plain = (v) => signed(v).replace('−', '-');
-    const lines = [db.settings.teamName + ' v ' + m.opponent + ', ' + fmtDate(m.date) + ' (' + m.venue + ')', 'Graded ' + d.graded.length + ' of ' + d.players.length, '', 'Squad averages (1 to 4):'];
+    const lines = [db.settings.teamName + ' v ' + m.opponent + ', ' + fmtDate(m.date) + ' (' + m.venue + ')', 'Graded ' + d.graded.length + ' of ' + d.players.length, '', 'Squad averages (1 to ' + SCALE + '):'];
     d.squadQ.forEach((x) => lines.push(x.q.title + ': ' + f1(x.now) + (x.usual != null ? ' (usual ' + f1(x.usual) + ')' : '')));
     if (d.above.length) { lines.push('', 'Above their own usual:'); d.above.forEach((r) => lines.push(label(r.p) + ' ' + plain(r.diff))); }
     if (d.below.length) { lines.push('', 'Below their own usual:'); d.below.forEach((r) => lines.push(label(r.p) + ' ' + plain(r.diff))); }
@@ -705,7 +807,7 @@
       h += '<section class="card"><div class="row-between"><h2 class="q-title">Match questions</h2><span class="muted">Last ' + last6.length + ' match' + (last6.length === 1 ? '' : 'es') + '</span></div>' +
         QUESTIONS.map((q) => {
           const v = qAvg(last6, q.id);
-          return '<div class="bar-row"><div class="row-between"><span>' + q.title + '</span><span class="val">' + f1(v) + '</span></div><div class="progress"><div style="width:' + (v ? v / 4 * 100 : 0) + '%;background:' + (v != null && v < 2.5 ? 'var(--ink)' : 'var(--blue)') + '"></div></div></div>';
+          return '<div class="bar-row"><div class="row-between"><span>' + q.title + '</span><span class="val">' + f1(v) + '</span></div><div class="progress"><div style="width:' + (v ? v / SCALE * 100 : 0) + '%;background:' + (v != null && v < 3 ? 'var(--ink)' : 'var(--blue)') + '"></div></div></div>';
         }).join('') +
         (falling ? '<div class="info-card">' + INFO.falling + '</div>' : '') + '</section>';
     }
@@ -800,7 +902,7 @@
     const isMatch = mode === 'match';
     const players = activePlayers();
     const cols = isMatch ? QUESTIONS.map((q) => q.short) : CORNERS.map((c) => c.short);
-    const gridCols = 'grid-template-columns:min(136px, 35vw) repeat(' + cols.length + ', minmax(0, 1fr)) 30px';
+    const cellsGrid = 'grid-template-columns:repeat(' + cols.length + ', minmax(0, 1fr))';
 
     const rowData = players.map((p) => {
       let vals, trend = 0;
@@ -836,15 +938,14 @@
     if (!players.length) {
       h += '<div class="card empty"><p>Add players and grade a few matches to fill the tracker.</p><a class="btn btn-primary" href="#/squad/new">Add players</a></div>';
     } else {
-      h += '<div class="heat"><div class="heat-row head" style="' + gridCols + '"><span class="label-sm" style="padding-left:8px">Player</span>' +
-        cols.map((c) => '<span class="heat-col">' + c + '</span>').join('') + '<span class="heat-col">Trend</span></div>';
-      h += rowData.map((r) => '<a class="heat-row" style="' + gridCols + '" href="#/player/' + r.p.id + '"><span class="heat-name"><span class="n">' + (r.p.number !== '' ? esc(r.p.number) : '–') + '</span><span class="t">' + esc(r.p.name) + '</span></span>' +
-        r.vals.map((v) => '<span class="cell ' + binClass(v) + '">' + (v == null ? '–' : isMatch ? v.toFixed(1) : v) + '</span>').join('') +
-        '<span class="trend' + (r.trend === 1 ? ' up' : r.trend === -1 ? ' down' : '') + '" aria-label="' + (r.trend === 1 ? 'Rising' : r.trend === -1 ? 'Falling' : r.trend === 0 ? 'Steady' : 'Not enough data') + '">' +
-        (r.trend === 1 ? '↑' : r.trend === -1 ? '↓' : r.trend === 0 ? '–' : '') + '</span></a>').join('');
+      h += '<div class="heat"><div class="hcells head" style="' + cellsGrid + '">' + cols.map((c) => '<span class="heat-col">' + c + '</span>').join('') + '</div>';
+      h += rowData.map((r) => '<a class="hrow" href="#/player/' + r.p.id + '"><span class="hrow-top"><span class="heat-name"><span class="n">' + (r.p.number !== '' ? esc(r.p.number) : '–') + '</span><span class="t">' + esc(r.p.name) + '</span></span>' +
+        '<span class="trend' + (r.trend === 1 ? ' up' : r.trend === -1 ? ' down' : '') + '" title="Trend" aria-label="Trend: ' + (r.trend === 1 ? 'rising' : r.trend === -1 ? 'falling' : r.trend === 0 ? 'steady' : 'not enough data') + '">' +
+        (r.trend === 1 ? '↑ Rising' : r.trend === -1 ? '↓ Falling' : r.trend === 0 ? 'Steady' : '') + '</span></span>' +
+        '<span class="hcells" style="' + cellsGrid + '">' + r.vals.map((v) => '<span class="cell ' + binClass(v) + '">' + (v == null ? '–' : isMatch ? v.toFixed(1) : v) + '</span>').join('') + '</span></a>').join('');
       const totals = cols.map((c, i) => avg(rowData.map((r) => r.vals[i]).filter((v) => v != null)));
-      h += '<div class="heat-row total" style="' + gridCols + '"><span style="padding-left:8px">Squad</span>' + totals.map((v) => '<span style="text-align:center">' + f1(v) + '</span>').join('') + '<span></span></div></div>';
-      h += '<div class="heat-legend"><span><i class="c0" style="border:1px solid var(--line)"></i>Rarely</span><span><i class="c1"></i>Sometimes</span><span><i class="c2"></i>Usually</span><span><i class="c3"></i>Consistently</span></div>';
+      h += '<div class="hrow total"><span class="hrow-top"><span class="tot-label">Squad average</span></span><span class="hcells" style="' + cellsGrid + '">' + totals.map((v) => '<span>' + f1(v) + '</span>').join('') + '</span></div></div>';
+      h += heatLegend(false);
     }
     h += '</main>' + tabbar('tracker');
     return h;
