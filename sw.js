@@ -1,6 +1,6 @@
 // Network first, cache fallback: always fresh when there's signal, still opens pitchside without it.
 // Bump CACHE when you change files, so old copies are cleared.
-const CACHE = 'aquinas-u11-v8';
+const CACHE = 'aquinas-u11-v9';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -22,8 +22,9 @@ self.addEventListener('fetch', (e) => {
   const sameOrigin = url.origin === self.location.origin;
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!sameOrigin && !isFont) return;
+  // no-cache: always check GitHub for a newer copy instead of the browser's 10-minute cache
   e.respondWith(
-    fetch(req)
+    (sameOrigin ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req))
       .then((res) => {
         if (res && (res.ok || res.type === 'opaque')) {
           const copy = res.clone();
