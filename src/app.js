@@ -11,16 +11,6 @@
 
   const QUESTIONS = [
     {
-      id: 'own', short: 'Own\nloss', corner: 'Psychological', title: 'Lost the ball himself',
-      info: 'The first five seconds after losing the ball show resilience and game understanding. Watch the reaction, not the mistake.',
-      anchors: ['Stops or drops his head. Leaves it to others, or complains to the referee', 'Gets going eventually, but jogs back and arrives too late to help', 'Gets back behind the ball quickly, though not straight away', 'Reacts instantly: presses to win it back or sprints to get goal-side']
-    },
-    {
-      id: 'mate', short: 'Mate\nloss', corner: 'Social', title: 'A teammate lost the ball',
-      info: 'Look for the response, not the error. Does he help put it right, or leave it to someone else?',
-      anchors: ['Stands and watches, or points and blames his teammate', 'Slow to respond. Drifts back once the danger is obvious', 'Covers the space or tracks a runner, but says nothing', 'Presses or covers straight away and lifts his teammate with a word']
-    },
-    {
       id: 'conf', short: 'Conf.', corner: 'Technical', title: 'Confidence on the ball',
       info: 'Reward the attempt, not the outcome. A boy who tries a turn and loses it is braver than one who never asks for the ball.',
       anchors: ['Hides from the ball and doesn\u2019t want it', 'Takes it, but gets rid of it as quickly as he can', 'Happy to receive and keep it, but plays safe under pressure', 'Demands the ball and tries things, even when he\u2019s pressed']
@@ -29,6 +19,16 @@
       id: 'dec', short: 'Decis.', corner: 'Technical', title: 'Decisions',
       info: 'Score the choice, not the execution. A good pass idea that is mis-hit is still a good decision.',
       anchors: ['Head down. Doesn\u2019t see the options around him', 'Does the same thing whatever is on: always dribbles, or always kicks it long', 'Chooses well with time on the ball, but rushes under pressure', 'Scans before receiving and usually picks the best option']
+    },
+    {
+      id: 'own', short: 'Own\nloss', corner: 'Psychological', title: 'Lost the ball himself',
+      info: 'The first five seconds after losing the ball show resilience and game understanding. Watch the reaction, not the mistake.',
+      anchors: ['Stops or drops his head. Leaves it to others, or complains to the referee', 'Gets going eventually, but jogs back and arrives too late to help', 'Gets back behind the ball quickly, though not straight away', 'Reacts instantly: presses to win it back or sprints to get goal-side']
+    },
+    {
+      id: 'mate', short: 'Mate\nloss', corner: 'Social', title: 'A teammate lost the ball',
+      info: 'Look for the response, not the error. Does he help put it right, or leave it to someone else?',
+      anchors: ['Stands and watches, or points and blames his teammate', 'Slow to respond. Drifts back once the danger is obvious', 'Covers the space or tracks a runner, but says nothing', 'Presses or covers straight away and lifts his teammate with a word']
     },
     {
       id: 'team', short: 'Team\nmate', corner: 'Social', title: 'Good teammate',
@@ -604,7 +604,7 @@
     d.squadQ.forEach((x) => lines.push(x.q.title + ': ' + f1(x.now) + (x.usual != null ? ' (usual ' + f1(x.usual) + ')' : '')));
     if (d.above.length) { lines.push('', 'Above their own usual:'); d.above.forEach((r) => lines.push(label(r.p) + ' ' + plain(r.diff))); }
     if (d.below.length) { lines.push('', 'Below their own usual:'); d.below.forEach((r) => lines.push(label(r.p) + ' ' + plain(r.diff))); }
-    lines.push('', 'Scores (own loss, mate loss, confidence, decisions, teammate):');
+    lines.push('', 'Scores (' + QUESTIONS.map((q) => q.title.toLowerCase()).join(', ') + '):');
     d.rows.forEach((r) => lines.push(label(r.p) + (r.gk ? ' (GK)' : '') + ': ' + QUESTIONS.map((q) => r.g[q.id] || '-').join(' ')));
     const notes = d.rows.filter((r) => r.g.note);
     if (notes.length) { lines.push('', 'Notes:'); notes.forEach((r) => lines.push(label(r.p) + ': ' + r.g.note)); }

@@ -1,6 +1,6 @@
 // Network first, cache fallback: always fresh when there's signal, still opens pitchside without it.
 // Bump CACHE when you change files, so old copies are cleared.
-const CACHE = 'aquinas-u11-v9';
+const CACHE = 'aquinas-u11-v10';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
