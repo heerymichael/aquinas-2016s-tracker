@@ -29,7 +29,7 @@ It writes a new index.html. You can also edit index.html directly if that's easi
 
 ## After any change
 
-Open sw.js and bump the version in `const CACHE = 'aquinas-u11-v6';` (for example to v7),
+Open sw.js and bump the version in `const CACHE = 'aquinas-u11-v8';` (for example to v9),
 so phones fetch the new version instead of the stored copy.
 
 ## Backups

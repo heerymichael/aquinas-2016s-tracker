@@ -13,29 +13,58 @@
     {
       id: 'own', short: 'Own\nloss', corner: 'Psychological', title: 'Lost the ball himself',
       info: 'The first five seconds after losing the ball show resilience and game understanding. Watch the reaction, not the mistake.',
-      anchors: ['Stops, drops his head or complains', 'Jogs back slowly', 'Recovers, but after a pause', 'Reacts instantly to win it back or get goal-side']
+      anchors: ['Stops or drops his head. Leaves it to others, or complains to the referee', 'Gets going eventually, but jogs back and arrives too late to help', 'Gets back behind the ball quickly, though not straight away', 'Reacts instantly: presses to win it back or sprints to get goal-side']
     },
     {
       id: 'mate', short: 'Mate\nloss', corner: 'Social', title: 'A teammate lost the ball',
       info: 'Look for the response, not the error. Does he help put it right, or leave it to someone else?',
-      anchors: ['Stands still, points or blames', 'Slow to respond, watches play', 'Covers, but says nothing', 'Presses or covers straight away and encourages']
+      anchors: ['Stands and watches, or points and blames his teammate', 'Slow to respond. Drifts back once the danger is obvious', 'Covers the space or tracks a runner, but says nothing', 'Presses or covers straight away and lifts his teammate with a word']
     },
     {
       id: 'conf', short: 'Conf.', corner: 'Technical', title: 'Confidence on the ball',
       info: 'Reward the attempt, not the outcome. A boy who tries a turn and loses it is braver than one who never asks for the ball.',
-      anchors: ['Hides from the ball', 'Takes it but gets rid of it quickly', 'Happy to receive, plays safe under pressure', 'Demands the ball, tries things under pressure']
+      anchors: ['Hides from the ball and doesn\u2019t want it', 'Takes it, but gets rid of it as quickly as he can', 'Happy to receive and keep it, but plays safe under pressure', 'Demands the ball and tries things, even when he\u2019s pressed']
     },
     {
       id: 'dec', short: 'Decis.', corner: 'Technical', title: 'Decisions',
       info: 'Score the choice, not the execution. A good pass idea that is mis-hit is still a good decision.',
-      anchors: ['Head down, unaware of the options', 'Same choice whatever the situation', 'Good with time, rushed under pressure', 'Scans first and usually picks the best option']
+      anchors: ['Head down. Doesn\u2019t see the options around him', 'Does the same thing whatever is on: always dribbles, or always kicks it long', 'Chooses well with time on the ball, but rushes under pressure', 'Scans before receiving and usually picks the best option']
     },
     {
       id: 'team', short: 'Team\nmate', corner: 'Social', title: 'Good teammate',
       info: 'Watch him when the ball is away from him, and after goals for and against.',
-      anchors: ['Sulks, criticises others, plays for himself', 'In his own world', 'Positive, but quiet', 'Talks, encourages, celebrates others']
+      anchors: ['Sulks, criticises others or plays only for himself', 'In his own world. Neither helps nor hinders', 'Positive and supportive, but quiet', 'Talks, encourages and celebrates his teammates\u2019 good moments']
     }
   ];
+
+  const GK_Q = {
+    own: {
+      title: 'Conceded or made a mistake',
+      info: 'Every keeper concedes. Watch what happens next: does he reset and organise, or stay rattled?',
+      anchors: ['Head drops after a goal or mistake. Stays rattled for the rest of the game', 'Recovers slowly. Goes quiet or hesitant for a spell', 'Shakes it off and gets set for the next one', 'Resets straight away: organises his defence and wants the next ball']
+    },
+    mate: {
+      info: 'When his team loses the ball, a keeper\u2019s job starts: adjusting his position and talking his defenders into place.',
+      anchors: ['Watches it happen. Blames defenders when it goes wrong', 'Reacts late. Caught off his line or out of position', 'Gets set in a good position, but stays quiet', 'Adjusts early, talks his defenders into place and encourages them']
+    },
+    conf: {
+      title: 'Confidence with hands and feet',
+      info: 'Reward the keeper who wants the ball: comes for it, catches it and plays it, even if it sometimes goes wrong.',
+      anchors: ['Avoids the ball at his feet. Hesitant to come for it or catch it', 'Kicks it away whenever it comes. Handles only the easy ones cleanly', 'Comfortable receiving and handling, but plays safe under pressure', 'Wants the ball at his feet, comes for it and catches with confidence']
+    },
+    dec: {
+      info: 'Score the choice, not the outcome: when to come or stay, and what to do with the ball once he has it.',
+      anchors: ['Stays rooted. Doesn\u2019t read when to come or what to do with the ball', 'Same choice every time: always kicks long, or always stays on his line', 'Good choices when it\u2019s obvious, but hesitates under pressure', 'Reads danger early, knows when to come, and picks the right restart']
+    },
+    team: {
+      info: 'The keeper sees everything. Does he use his voice to help the team?',
+      anchors: ['Sulks or criticises his defenders when things go wrong', 'Quiet in goal. Leaves the defence to sort itself out', 'Supportive, and talks when prompted', 'The voice at the back: organises, encourages and celebrates others']
+    }
+  };
+  function qFor(q, keeper) { return keeper ? Object.assign({}, q, GK_Q[q.id]) : q; }
+  function keepersOf(m) { return m.keepers || []; }
+  function isKeeper(m, pid) { return keepersOf(m).indexOf(pid) > -1; }
+  function defaultKeepers(ids) { return ids.filter((id) => { const p = playerById(id); return p && p.position === 'GK'; }); }
 
   const CORNERS = [
     { id: 'tech', tag: 'Choices, not tricks', name: 'Technical', short: 'Tech.', from: ['conf', 'dec'], areas: 'Confidence · Decisions · Execution · Getting available',
@@ -84,7 +113,7 @@
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   const INFO = {
-    header: 'Score his <strong>typical</strong> behaviour across the match, not his best or worst moment.',
+    header: 'Pick the description that best fits his <strong>typical</strong> behaviour across the match, not his best or worst moment. The bars show the level, lowest to highest.',
     bias: 'Quick bias check: is one big moment colouring every score? Are you only remembering the last ten minutes? Would you score him the same if you didn’t know him off the pitch?',
     suggested: 'Suggested scores come from his match grades. They’re evidence, not the answer. Add what you’ve seen in training.',
     focus: 'Pick two or three at most. Coach them for four to six weeks, then review.',
@@ -96,6 +125,8 @@
     second: 'Every few weeks, ask another coach to grade the same match and compare scores. It’s especially useful for players you know well off the pitch.',
     birth: 'Helps you spot when early or late birthdays are colouring your scores.',
     reviews: 'A review is due after six graded matches. Use it to set two or three focus areas for the next block.',
+    gk: 'Goalkeeper versions of the same five questions, so his long-term scores still line up with his outfield games. If he split the match, grade the role he played most.',
+    keepers: 'Tap GK for anyone who went in nets, even for one half. Keepers are graded on goalkeeper versions of the questions.',
     confirm: 'Tick everyone who got on the pitch, even for a few minutes. Untick anyone who was out, injured or didn\u2019t come on.',
     report: 'Above or below is against each boy\u2019s own usual level, never against his teammates. One match is noise: use it to start a conversation, not to judge.'
   };
@@ -139,7 +170,7 @@
     b.matches = Array.isArray(d.matches) ? d.matches : [];
     b.reviews = Array.isArray(d.reviews) ? d.reviews : [];
     b.settings = Object.assign(b.settings, d.settings || {});
-    b.matches.forEach((m) => { m.playerIds = m.playerIds || []; m.grades = m.grades || {}; });
+    b.matches.forEach((m) => { m.playerIds = m.playerIds || []; m.grades = m.grades || {}; m.keepers = m.keepers || []; });
     b.reviews.forEach((r) => { r.scores = r.scores || {}; r.focus = r.focus || []; });
     return b;
   }
@@ -253,6 +284,23 @@
       '<button type="button" class="' + (current === n ? 'on' : '') + '" aria-pressed="' + (current === n) + '" ' + attrs + ' data-v="' + n + '" aria-label="' + (labels ? labels[i] : 'Score ' + n) + '">' + n + '</button>'
     ).join('') + '</div>';
   }
+  function meter(n) {
+    return '<span class="meter" aria-hidden="true">' + [1, 2, 3, 4].map((k) => '<i class="' + (k <= n ? 'f' : '') + '"></i>').join('') + '</span>';
+  }
+  // Four written standards, lowest to highest. The description is what you pick; the level is stored behind it.
+  function options(attrs, anchors, current, groupLabel) {
+    return '<div class="opts" role="group" aria-label="' + groupLabel + '">' + anchors.map((a, i) => {
+      const n = i + 1, on = current === n;
+      return '<button type="button" class="opt' + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Level ' + n + ' of 4: ' + esc(a) + '" ' + attrs + ' data-v="' + n + '">' +
+        meter(n) + '<span class="opt-txt">' + a + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function pickRow(p, on, gk, act, gkAct, extra) {
+    return '<div class="pick-row' + (on ? '' : ' off') + '">' +
+      '<button type="button" class="pick-main" aria-pressed="' + on + '" data-act="' + act + '" data-id="' + p.id + '"><span class="tick' + (on ? ' on' : '') + '" style="color:#fff">' + I.check + '</span>' +
+      '<span class="num-plain">' + (p.number !== '' ? esc(p.number) : '\u2013') + '</span><span class="grow"><span class="name">' + esc(p.name) + '</span>' + (extra || '') + '</span></button>' +
+      '<button type="button" class="gk-btn' + (gk ? ' on' : '') + '" aria-pressed="' + gk + '" aria-label="' + esc(p.name) + ' went in goal" data-act="' + gkAct + '" data-id="' + p.id + '">GK</button></div>';
+  }
   function notFound(what) {
     return header({ title: 'Not found', back: 'home' }) + '<main class="content"><div class="card empty"><p>That ' + what + ' doesn’t exist any more.</p><a class="btn btn-primary" href="#/home">Back to matches</a></div></main>';
   }
@@ -361,8 +409,8 @@
     const players = activePlayers();
     if (!ui.setup || ui.setup.key !== key) {
       ui.setup = existing
-        ? { key: key, opponent: existing.opponent, date: existing.date, venue: existing.venue, playerIds: existing.playerIds.slice() }
-        : { key: key, opponent: '', date: nextSaturdayISO(), venue: 'Home', playerIds: players.map((p) => p.id) };
+        ? { key: key, opponent: existing.opponent, date: existing.date, venue: existing.venue, playerIds: existing.playerIds.slice(), keepers: keepersOf(existing).slice() }
+        : { key: key, opponent: '', date: nextSaturdayISO(), venue: 'Home', playerIds: players.map((p) => p.id), keepers: defaultKeepers(players.map((p) => p.id)) };
     }
     const s = ui.setup;
     // Include archived players already in an existing match so they can be removed
@@ -382,11 +430,9 @@
       h += '<div class="card empty"><p>No players in the squad yet.</p><a class="btn btn-primary" href="#/squad/new">Add players</a></div>';
     } else {
       h += '<div class="row-center" style="gap:16px"><button class="link-btn" data-act="select-all">Select all</button><button class="link-btn" data-act="select-none">Clear</button></div>';
-      h += '<div class="list">' + listPlayers.map((p) => {
-        const on = s.playerIds.indexOf(p.id) > -1;
-        return '<button type="button" class="list-row' + (on ? '' : ' off') + '" aria-pressed="' + on + '" data-act="toggle-player" data-id="' + p.id + '"><span class="num-plain">' + (p.number !== '' ? esc(p.number) : '–') + '</span>' +
-          '<span class="grow"><span class="name">' + esc(p.name) + '</span>' + (p.active === false ? '<span class="muted">Archived</span>' : '') + '</span><span class="tick' + (on ? ' on' : '') + '" style="color:#fff">' + I.check + '</span></button>';
-      }).join('') + '</div>';
+      h += '<span class="muted">' + INFO.keepers + '</span>';
+      h += '<div class="list">' + listPlayers.map((p) => pickRow(p, s.playerIds.indexOf(p.id) > -1, s.keepers.indexOf(p.id) > -1, 'toggle-player', 'setup-gk',
+        p.active === false ? '<span class="muted">Archived</span>' : '')).join('') + '</div>';
     }
     h += '</section>';
     h += '<div style="display:flex;flex-direction:column;gap:6px;padding-top:4px"><button class="btn btn-primary lg" data-act="save-match">' + (existing ? 'Save changes' : 'Save match') + '</button>' +
@@ -416,26 +462,32 @@
     if (!pid || pid !== cur.id) history.replaceState(null, '', '#/grade/' + m.id + '/' + cur.id);
     const g = gradeOf(m, cur.id);
     ui.gradeCtx = { matchId: m.id, playerId: cur.id };
+    if (ui.openFor !== m.id + '|' + cur.id) { ui.openFor = m.id + '|' + cur.id; ui.open = {}; }
     const done = gradedCount(m);
 
     let h = hdr + '<main class="content">';
     h += infoCard('info-header', INFO.header, false, 'dark');
     h += '<section style="display:flex;flex-direction:column;gap:8px"><div class="row-between label-sm" style="align-items:center"><span>' + done + ' of ' + players.length + ' graded</span><a class="link-btn" style="min-height:32px;font-size:13px;letter-spacing:0;text-transform:none" href="#/match/' + m.id + '/setup">Change who played</a></div><div class="strip">' +
       players.map((p) => {
-        const cls = p.id === cur.id ? 'current' : isComplete(gradeOf(m, p.id)) ? 'done' : '';
+        const cls = (p.id === cur.id ? 'current' : isComplete(gradeOf(m, p.id)) ? 'done' : '') + (isKeeper(m, p.id) ? ' gk' : '');
         return '<button type="button" class="' + cls + '" data-act="goto-player" data-id="' + p.id + '" aria-label="' + esc(p.name) + (cls === 'done' ? ', graded' : '') + '"' + (p.id === cur.id ? ' aria-current="true"' : '') + '>' + (p.number !== '' ? esc(p.number) : esc(p.name.charAt(0))) + '</button>';
       }).join('') + '</div></section>';
 
     h += '<section class="card" style="flex-direction:row;align-items:center;gap:14px;padding:14px 16px">' + badge(cur.number, true) +
       '<div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><div class="display-lg" style="font-size:24px">' + esc(cur.name) + '</div><div class="muted">' + esc(posName(cur.position)) + '</div></div>' +
       '<div class="accent" style="text-align:right">' + answered(g) + ' of 5</div></section>';
+    const keeper = isKeeper(m, cur.id);
+    h += '<button type="button" class="gk-switch' + (keeper ? ' on' : '') + '" role="switch" aria-checked="' + keeper + '" data-act="grade-gk"><span class="sw" aria-hidden="true"><span></span></span>' +
+      '<span class="grow"><span class="name">In nets this match</span><span class="muted">' + (keeper ? 'Using goalkeeper criteria' : 'Using outfield criteria') + '</span></span></button>';
+    if (keeper) h += '<div class="info-card">' + INFO.gk + '</div>';
 
-    QUESTIONS.forEach((q) => {
+    QUESTIONS.map((q0) => qFor(q0, keeper)).forEach((q) => {
       const s = g[q.id] || null;
       h += '<section class="card tight"><div class="q-head"><div class="grow"><span class="label-sm">' + q.corner + '</span><h2 class="q-title">' + q.title + '</h2></div>' + infoBtn('info-' + q.id, 'Why this matters') + '</div>' +
         infoCard('info-' + q.id, q.info) +
-        seg('data-act="score" data-q="' + q.id + '"', s, q.anchors.map((a, i) => (i + 1) + ', ' + LEVELS[i] + ': ' + a)) +
-        '<div class="anchor"><span class="lvl">' + (s ? s + ' · ' + LEVELS[s - 1] : '') + '</span><span class="txt">' + (s ? q.anchors[s - 1] : 'Tap a score. Tap it again to clear.') + '</span></div></section>';
+        (s && !ui.open[q.id]
+          ? '<button type="button" class="opt on chosen" data-act="reopen" data-q="' + q.id + '" aria-label="Chosen: ' + esc(q.anchors[s - 1]) + '. Tap to change">' + meter(s) + '<span class="opt-txt">' + q.anchors[s - 1] + '</span><span class="change">Change</span></button>'
+          : options('data-act="score" data-q="' + q.id + '"', q.anchors, s, q.title)) + '</section>';
     });
 
     h += '<section class="card tight"><div class="field"><label for="g-note">Note (optional)</label><textarea id="g-note" data-gnote="1" placeholder="Anything worth remembering from this match">' + esc(g.note || '') + '</textarea></div></section>';
@@ -454,7 +506,8 @@
   // ----- Confirm who played -----
   function viewConfirm(m) {
     if (!ui.confirm || ui.confirm.key !== m.id) {
-      ui.confirm = { key: m.id, playerIds: m.playerIds.length ? m.playerIds.slice() : activePlayers().map((p) => p.id) };
+      const ids = m.playerIds.length ? m.playerIds.slice() : activePlayers().map((p) => p.id);
+      ui.confirm = { key: m.id, playerIds: ids, keepers: keepersOf(m).length ? keepersOf(m).slice() : defaultKeepers(ids) };
     }
     const c = ui.confirm;
     const list = activePlayers();
@@ -466,11 +519,8 @@
       return h;
     }
     h += '<div class="row-between" style="align-items:center"><div class="row-center" style="gap:16px"><button class="link-btn" data-act="confirm-all">Select all</button><button class="link-btn" data-act="confirm-none">Clear</button></div><span class="accent">' + c.playerIds.length + ' played</span></div>';
-    h += '<div class="list">' + list.map((p) => {
-      const on = c.playerIds.indexOf(p.id) > -1;
-      return '<button type="button" class="list-row' + (on ? '' : ' off') + '" aria-pressed="' + on + '" data-act="confirm-toggle" data-id="' + p.id + '"><span class="num-plain">' + (p.number !== '' ? esc(p.number) : '–') + '</span>' +
-        '<span class="grow"><span class="name">' + esc(p.name) + '</span></span><span class="tick' + (on ? ' on' : '') + '" style="color:#fff">' + I.check + '</span></button>';
-    }).join('') + '</div>';
+    h += '<span class="muted">' + INFO.keepers + '</span>';
+    h += '<div class="list">' + list.map((p) => pickRow(p, c.playerIds.indexOf(p.id) > -1, c.keepers.indexOf(p.id) > -1, 'confirm-toggle', 'confirm-gk')).join('') + '</div>';
     h += '<div style="display:flex;flex-direction:column;gap:6px;padding-top:4px"><button class="btn btn-primary lg" data-act="confirm-start"' + (c.playerIds.length ? '' : ' disabled') + '>Start grading ' + c.playerIds.length + ' player' + (c.playerIds.length === 1 ? '' : 's') + '</button>' +
       '<a class="btn btn-ghost" href="#/match/' + m.id + '/setup">Edit match details</a></div></main>';
     return h;
@@ -493,7 +543,7 @@
       const prior = playerGrades(p.id).filter((x) => earlierMatch(x.match)).slice(-6);
       const thisAvg = matchAvg(g);
       const usual = prior.length >= 2 ? matchAvgList(prior) : null;
-      return { p: p, g: g, thisAvg: thisAvg, usual: usual, diff: usual != null && thisAvg != null ? thisAvg - usual : null };
+      return { p: p, g: g, gk: isKeeper(m, p.id), thisAvg: thisAvg, usual: usual, diff: usual != null && thisAvg != null ? thisAvg - usual : null };
     });
     const above = rows.filter((r) => r.diff != null && r.diff >= 0.5).sort((a, b) => b.diff - a.diff);
     const below = rows.filter((r) => r.diff != null && r.diff <= -0.5).sort((a, b) => a.diff - b.diff);
@@ -529,7 +579,7 @@
 
     const gridCols = 'grid-template-columns:min(136px, 35vw) repeat(5, minmax(0, 1fr))';
     h += '<div class="heat"><div class="heat-row head" style="' + gridCols + '"><span class="label-sm" style="padding-left:8px">Player</span>' + QUESTIONS.map((q) => '<span class="heat-col">' + q.short + '</span>').join('') + '</div>' +
-      d.rows.map((r) => '<a class="heat-row" style="' + gridCols + '" href="#/grade/' + m.id + '/' + r.p.id + '"><span class="heat-name"><span class="n">' + (r.p.number !== '' ? esc(r.p.number) : '–') + '</span><span class="t">' + esc(r.p.name) + '</span></span>' +
+      d.rows.map((r) => '<a class="heat-row" style="' + gridCols + '" href="#/grade/' + m.id + '/' + r.p.id + '"><span class="heat-name"><span class="n">' + (r.p.number !== '' ? esc(r.p.number) : '–') + '</span><span class="t">' + esc(r.p.name) + (r.gk ? ' <span class="gk-tag">GK</span>' : '') + '</span></span>' +
         QUESTIONS.map((q) => { const v = r.g[q.id] || null; return '<span class="cell ' + binClass(v) + '">' + (v || '–') + '</span>'; }).join('') + '</a>').join('') + '</div>';
     h += '<div class="heat-legend"><span><i class="c0" style="border:1px solid var(--line)"></i>1 Rarely</span><span><i class="c1"></i>2 Sometimes</span><span><i class="c2"></i>3 Usually</span><span><i class="c3"></i>4 Consistently</span></div>';
 
@@ -555,7 +605,7 @@
     if (d.above.length) { lines.push('', 'Above their own usual:'); d.above.forEach((r) => lines.push(label(r.p) + ' ' + plain(r.diff))); }
     if (d.below.length) { lines.push('', 'Below their own usual:'); d.below.forEach((r) => lines.push(label(r.p) + ' ' + plain(r.diff))); }
     lines.push('', 'Scores (own loss, mate loss, confidence, decisions, teammate):');
-    d.rows.forEach((r) => lines.push(label(r.p) + ': ' + QUESTIONS.map((q) => r.g[q.id] || '-').join(' ')));
+    d.rows.forEach((r) => lines.push(label(r.p) + (r.gk ? ' (GK)' : '') + ': ' + QUESTIONS.map((q) => r.g[q.id] || '-').join(' ')));
     const notes = d.rows.filter((r) => r.g.note);
     if (notes.length) { lines.push('', 'Notes:'); notes.forEach((r) => lines.push(label(r.p) + ': ' + r.g.note)); }
     if (d.pending.length) lines.push('', 'Not graded yet: ' + d.pending.map(label).join(', '));
@@ -624,7 +674,8 @@
     h += '<main class="content">';
     h += '<section class="card" style="flex-direction:row;align-items:center;gap:14px;padding:14px 16px">' + badge(p.number, true) +
       '<div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><div class="display-lg" style="font-size:24px">' + esc(p.name) + '</div><div class="muted">' +
-      [posName(p.position), p.birthMonth ? 'Born ' + esc(p.birthMonth) : '', grades.length + ' match' + (grades.length === 1 ? '' : 'es') + ' graded'].filter(Boolean).join(' · ') + '</div></div></section>';
+      [posName(p.position), p.birthMonth ? 'Born ' + esc(p.birthMonth) : '', grades.length + ' match' + (grades.length === 1 ? '' : 'es') + ' graded',
+        (function () { const n = db.matches.filter((x) => isKeeper(x, id) && x.playerIds.indexOf(id) > -1).length; return n ? n + ' in nets' : ''; })()].filter(Boolean).join(' · ') + '</div></div></section>';
 
     // Four corners
     h += '<section class="card"><div class="row-between" style="align-items:center"><h2 class="q-title">Four corners</h2>' + infoBtn('info-radar', 'About this chart') + '</div>' + infoCard('info-radar', INFO.radar);
@@ -711,11 +762,7 @@
       h += '<section class="card tight"><div class="q-head"><div class="grow"><h2 class="section-title">' + c.name + '</h2><span class="corner-tag">' + c.tag + '</span><span class="muted">' + c.areas + '</span></div>' +
         '<span style="margin-top:6px">' + pill + '</span>' + (c.info ? infoBtn('info-c-' + c.id, 'About this corner') : '') + '</div>' +
         (c.info ? infoCard('info-c-' + c.id, c.info, !existing) : '') +
-        '<div class="opts" role="group" aria-label="' + c.name + ' score">' + c.anchors.map((a, i) => {
-          const n = i + 1, on = r.scores[c.id] === n;
-          return '<button type="button" class="opt' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="corner" data-c="' + c.id + '" data-v="' + n + '">' +
-            '<span class="opt-n">' + n + '</span><span class="opt-body"><span class="opt-lvl">' + LEVELS[i] + '</span><span class="opt-txt">' + a + '</span></span></button>';
-        }).join('') + '</div></section>';
+        options('data-act="corner" data-c="' + c.id + '"', c.anchors, r.scores[c.id] || null, c.name) + '</section>';
     });
     h += '<section class="card tight"><div class="field"><label for="r-notes">Notes</label><textarea id="r-notes" data-bind="review.notes" placeholder="Training, attitude, anything the match grades don’t show">' + esc(r.notes) + '</textarea></div></section>';
 
@@ -884,6 +931,12 @@
     save();
   }
 
+  function toggleKeeper(draft, id) {
+    const k = draft.keepers, i = k.indexOf(id);
+    if (i > -1) k.splice(i, 1);
+    else { k.push(id); if (draft.playerIds.indexOf(id) === -1) draft.playerIds.push(id); }
+  }
+
   const actions = {
     info(el) {
       const card = document.getElementById(el.dataset.target);
@@ -895,15 +948,16 @@
     venue(el) { ui.setup.venue = el.dataset.v; render(true); },
     'toggle-player'(el) {
       const ids = ui.setup.playerIds, id = el.dataset.id, i = ids.indexOf(id);
-      if (i > -1) ids.splice(i, 1); else ids.push(id);
+      if (i > -1) { ids.splice(i, 1); ui.setup.keepers = ui.setup.keepers.filter((k) => k !== id); } else ids.push(id);
       render(true);
     },
+    'setup-gk'(el) { toggleKeeper(ui.setup, el.dataset.id); render(true); },
     'select-all'() {
       const ids = ui.setup.playerIds;
       activePlayers().forEach((p) => { if (ids.indexOf(p.id) === -1) ids.push(p.id); });
       render(true);
     },
-    'select-none'() { ui.setup.playerIds = []; render(true); },
+    'select-none'() { ui.setup.playerIds = []; ui.setup.keepers = []; render(true); },
     'save-match'() {
       const s = ui.setup;
       const opponent = s.opponent.trim();
@@ -913,9 +967,10 @@
       let m = parts[1] !== 'new' ? matchById(parts[1]) : null;
       if (m) {
         m.opponent = opponent; m.date = s.date; m.venue = s.venue; m.playerIds = s.playerIds.slice();
+        m.keepers = s.keepers.filter((id) => s.playerIds.indexOf(id) > -1);
         if (m.date <= todayISO()) m.confirmed = true;
       } else {
-        m = { id: uid(), opponent: opponent, date: s.date, venue: s.venue, playerIds: s.playerIds.slice(), grades: {}, created: Date.now(), confirmed: s.date <= todayISO() };
+        m = { id: uid(), opponent: opponent, date: s.date, venue: s.venue, playerIds: s.playerIds.slice(), keepers: s.keepers.filter((id) => s.playerIds.indexOf(id) > -1), grades: {}, created: Date.now(), confirmed: s.date <= todayISO() };
         db.matches.push(m);
       }
       save();
@@ -935,12 +990,12 @@
     // Grading
     'goto-player'(el) { go('grade/' + ui.gradeCtx.matchId + '/' + el.dataset.id); },
     score(el) {
-      const ctx = ui.gradeCtx, m = matchById(ctx.matchId);
       const q = el.dataset.q, v = parseInt(el.dataset.v, 10);
-      const cur = gradeOf(m, ctx.playerId)[q];
-      setGrade({ [q]: cur === v ? null : v });
+      setGrade({ [q]: v });
+      ui.open[q] = false;
       render(true);
     },
+    reopen(el) { ui.open[el.dataset.q] = true; render(true); },
     'next-player'() {
       const ctx = ui.gradeCtx, m = matchById(ctx.matchId);
       const players = m.playerIds.map(playerById).filter(Boolean).sort(byNumber);
@@ -955,6 +1010,7 @@
       const ctx = ui.gradeCtx, m = matchById(ctx.matchId), p = playerById(ctx.playerId);
       if (!confirm('Take ' + displayName(p) + ' out of this match? Any scores for him in this match will be removed.')) return;
       m.playerIds = m.playerIds.filter((id) => id !== ctx.playerId);
+      m.keepers = keepersOf(m).filter((id) => id !== ctx.playerId);
       delete m.grades[ctx.playerId];
       save();
       go('grade/' + m.id);
@@ -1049,7 +1105,15 @@
     // Confirm who played
     'confirm-toggle'(el) {
       const ids = ui.confirm.playerIds, id = el.dataset.id, i = ids.indexOf(id);
-      if (i > -1) ids.splice(i, 1); else ids.push(id);
+      if (i > -1) { ids.splice(i, 1); ui.confirm.keepers = ui.confirm.keepers.filter((k) => k !== id); } else ids.push(id);
+      render(true);
+    },
+    'confirm-gk'(el) { toggleKeeper(ui.confirm, el.dataset.id); render(true); },
+    'grade-gk'() {
+      const ctx = ui.gradeCtx, m = matchById(ctx.matchId);
+      const k = keepersOf(m);
+      m.keepers = k.indexOf(ctx.playerId) > -1 ? k.filter((x) => x !== ctx.playerId) : k.concat([ctx.playerId]);
+      save();
       render(true);
     },
     'confirm-all'() {
@@ -1057,11 +1121,12 @@
       activePlayers().forEach((p) => { if (ids.indexOf(p.id) === -1) ids.push(p.id); });
       render(true);
     },
-    'confirm-none'() { ui.confirm.playerIds = []; render(true); },
+    'confirm-none'() { ui.confirm.playerIds = []; ui.confirm.keepers = []; render(true); },
     'confirm-start'() {
       const m = matchById(ui.confirm.key);
       if (!m || !ui.confirm.playerIds.length) return;
       m.playerIds = ui.confirm.playerIds.slice();
+      m.keepers = ui.confirm.keepers.filter((id) => m.playerIds.indexOf(id) > -1);
       m.confirmed = true;
       save();
       ui.confirm = null;
